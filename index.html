@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<meta name="theme-color" content="#164e46">
+
+<title>公共サービス活用帳</title>
+
+<style>
+
+* {
+
+  box-sizing: border-box;
+
+}
+
+body {
+
+  margin: 0;
+
+  background: #f1f5f3;
+
+  color: #18352f;
+
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+
+}
+
+main {
+
+  max-width: 700px;
+
+  margin: auto;
+
+  padding: 24px 16px 60px;
+
+}
+
+h1 {
+
+  font-size: 26px;
+
+  margin-bottom: 6px;
+
+}
+
+h2 {
+
+  font-size: 18px;
+
+}
+
+small {
+
+  color: #64748b;
+
+}
+
+.card {
+
+  background: white;
+
+  border-radius: 16px;
+
+  padding: 18px;
+
+  margin: 16px 0;
+
+  box-shadow: 0 2px 8px #00000008;
+
+}
+
+.big {
+
+  font-size: 32px;
+
+  font-weight: bold;
+
+}
+
+progress {
+
+  width: 100%;
+
+  height: 16px;
+
+  accent-color: #16816b;
+
+  margin: 12px 0;
+
+}
+
+input, select, button {
+
+  font-size: 16px;
+
+  padding: 11px;
+
+  border: 1px solid #d5ded9;
+
+  border-radius: 10px;
+
+  background: white;
+
+  color: #18352f;
+
+  min-width: 0;
+
+}
+
+input[type="search"],
+
+input[type="text"] {
+
+  width: 100%;
+
+}
+
+button {
+
+  cursor: pointer;
+
+}
+
+.primary {
+
+  background: #164e46;
+
+  color: white;
+
+  border: none;
+
+}
+
+.row {
+
+  display: flex;
+
+  gap: 8px;
+
+  margin: 10px 0;
+
+}
+
+.row > * {
+
+  flex: 1;
+
+}
+
+.item {
+
+  padding: 15px 0;
+
+  border-bottom: 1px solid #edf0ee;
+
+}
+
+.item:last-child {
+
+  border-bottom: none;
+
+}
+
+.item-name {
+
+  font-weight: 600;
+
+  line-height: 1.6;
+
+}
+
+.done {
+
+  color: #16816b;
+
+}
+
+.excluded {
+
+  opacity: 0.5;
+
+}
+
+.delete {
+
+  color: #b91c1c;
+
+  flex: 0 0 auto;
+
+}
+
+.amount {
+
+  width: 100%;
+
+}
+
+summary {
+
+  cursor: pointer;
+
+  font-weight: bold;
+
+  padding: 6px 0;
+
+}
+
+a {
+
+  color: #16816b;
+
+}
+
+#notice {
+
+  color: #b91c1c;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<small>節約・資産形成・自己投資</small>
+
+<h1>公共サービス活用帳</h1>
+
+<small>使える制度を取りこぼさない</small>
+
+<div class="card">
+
+  <small>利用済み / 対象項目</small>
+
+  <div class="big" id="count"></div>
+
+  <progress id="progress" max="100"></progress>
+
+  <div id="percent"></div>
+
+  <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
+
+  <small>年間節約額</small>
+
+  <div class="big" id="total"></div>
+
+</div>
+
+<input id="search" type="search"
+
+placeholder="制度名を検索">
+
+<div class="row">
+
+  <select id="category"></select>
+
+  <select id="filter">
+
+    <option>すべて</option>
+
+    <option>未利用</option>
+
+    <option>利用済み</option>
+
+    <option>対象外</option>
+
+  </select>
+
+</div>
+
+<div id="list"></div>
+
+<div class="card">
+
+  <h2>制度を追加する</h2>
+
+  <input id="newName" type="text"
+
+  placeholder="新しい制度名">
+
+  <div class="row">
+
+    <select id="newCategory"></select>
+
+    <button class="primary" id="addButton">
+
+      追加
+
+    </button>
+
+  </div>
+
+</div>
+
+<div class="card">
+
+  <h2>データ管理</h2>
+
+  <div class="row">
+
+    <button id="exportButton">
+
+      バックアップ
+
+    </button>
+
+    <button id="importButton">
+
+      復元
+
+    </button>
+
+  </div>
+
+  <input type="file" id="file"
+
+  accept=".json" hidden>
+
+  <button id="resetButton">
+
+    初期状態に戻す
+
+  </button>
+
+  <p id="notice"></p>
+
+  <small>
+
+    データは端末のブラウザに保存されます。
+
+    機種変更や履歴削除に備えて、
+
+    バックアップしてください。
+
+  </small>
+
+</div>
+
+<div class="card">
+
+  <h2>公式サイト</h2>
+
+  <p><a href="https://www.city.akashi.lg.jp/" target="_blank">明石市役所</a></p>
+
+  <p><a href="https://myna.go.jp/" target="_blank">マイナポータル</a></p>
+
+  <p><a href="https://www.mhlw.go.jp/" target="_blank">厚生労働省</a></p>
+
+  <p><a href="https://www.nta.go.jp/" target="_blank">国税庁</a></p>
+
+  <p><a href="https://www.hellowork.mhlw.go.jp/" target="_blank">ハローワーク</a></p>
+
+  <small>
+
+    制度の対象条件や実施状況は
+
+    公式サイトで確認してください。
+
+  </small>
+
+</div>
+
+</main>
+
+<script>
+
+const groups = {
+
+"公共施設・娯楽": [
+
+  "公立図書館",
+
+  "電子図書館",
+
+  "市営トレーニングジム",
+
+  "市営プール",
+
+  "公営温浴施設",
+
+  "公民館・市民センター",
+
+  "公立美術館・博物館",
+
+  "国立・県立・市立公園",
+
+  "公共スポーツ施設",
+
+  "公共の宿・保養施設",
+
+  "リサイクルプラザ"
+
+],
+
+"税金・資産形成": [
+
+  "NISA",
+
+  "iDeCo",
+
+  "ふるさと納税",
+
+  "医療費控除",
+
+  "セルフメディケーション税制",
+
+  "生命保険料控除",
+
+  "地震保険料控除",
+
+  "住宅ローン控除",
+
+  "社会保険料控除"
+
+],
+
+"仕事・転職・資格取得": [
+
+  "ハローワーク",
+
+  "教育訓練給付金",
+
+  "公共職業訓練",
+
+  "求職者支援制度",
+
+  "失業給付",
+
+  "再就職手当",
+
+  "キャリア形成・リスキリング支援センター",
+
+  "総合労働相談コーナー",
+
+  "労災保険"
+
+],
+
+"医療・健康": [
+
+  "高額療養費制度",
+
+  "傷病手当金",
+
+  "自治体のがん検診",
+
+  "自治体の歯周病検診",
+
+  "保健所の健康相談",
+
+  "自治体の感染症検査",
+
+  "健康保険の健診・保養所補助",
+
+  "障害年金",
+
+  "自立支援医療"
+
+],
+
+"結婚・出産・子育て": [
+
+  "結婚新生活支援事業",
+
+  "不妊治療の保険適用",
+
+  "不妊治療関連の自治体助成",
+
+  "妊婦健診助成",
+
+  "妊婦のための支援給付",
+
+  "出産育児一時金",
+
+  "出産手当金",
+
+  "育児休業給付金",
+
+  "出生後休業支援給付金",
+
+  "育児時短就業給付金",
+
+  "児童手当",
+
+  "こども医療費助成",
+
+  "保育料無償化",
+
+  "学校給食費無償化",
+
+  "明石市のおむつ定期便",
+
+  "明石市の子どもの公共施設無料化"
+
+],
+
+"住宅・生活費": [
+
+  "公営住宅",
+
+  "UR賃貸住宅",
+
+  "住宅省エネ補助金",
+
+  "自治体の住宅改修助成",
+
+  "自治体の省エネ家電補助",
+
+  "住居確保給付金",
+
+  "自治体の粗大ごみ回収",
+
+  "自治体の自転車・家具譲渡"
+
+],
+
+"無料相談・副業・その他": [
+
+  "自治体の無料法律相談",
+
+  "法テラス",
+
+  "消費生活センター",
+
+  "税務署の税務相談",
+
+  "年金事務所",
+
+  "J-FLECの無料相談",
+
+  "よろず支援拠点",
+
+  "商工会議所の創業相談",
+
+  "自治体の無料創業セミナー",
+
+  "国立国会図書館デジタルコレクション",
+
+  "放送大学の公開講座",
+
+  "自治体の防災講座"
+
+]
+
+};
+
+const STORAGE_KEY = "public-services-v2";
+
+const categories = Object.keys(groups);
+
+const initialDone = [
+
+  "市営トレーニングジム",
+
+  "NISA",
+
+  "ふるさと納税"
+
+];
+
+function createInitialData() {
+
+  let id = 0;
+
+  return categories.flatMap(group =>
+
+    groups[group].map(name => ({
+
+      id: String(id++),
+
+      name: name,
+
+      group: group,
+
+      status: initialDone.includes(name)
+
+        ? "利用済み"
+
+        : "未利用",
+
+      amount: 0
+
+    }))
+
+  );
+
+}
+
+const $ = id => document.getElementById(id);
+
+let items = createInitialData();
+
+function validData(data) {
+
+  return Array.isArray(data)
+
+    && data.every(item =>
+
+      item &&
+
+      typeof item.id === "string" &&
+
+      typeof item.name === "string" &&
+
+      categories.includes(item.group) &&
+
+      ["未利用","利用済み","対象外"]
+
+        .includes(item.status) &&
+
+      Number.isFinite(item.amount) &&
+
+      item.amount >= 0
+
+    )
+
+    && new Set(data.map(x => x.id)).size
+
+      === data.length;
+
+}
+
+try {
+
+  const saved = localStorage.getItem(STORAGE_KEY);
+
+  if (saved) {
+
+    const data = JSON.parse(saved);
+
+    if (validData(data)) {
+
+      items = data;
+
+    } else {
+
+      $("notice").textContent =
+
+        "保存データの形式が正しくありません。";
+
+    }
+
+  }
+
+} catch (error) {
+
+  $("notice").textContent =
+
+    "保存データを読み込めませんでした。";
+
+}
+
+function save() {
+
+  try {
+
+    localStorage.setItem(
+
+      STORAGE_KEY,
+
+      JSON.stringify(items)
+
+    );
+
+    $("notice").textContent = "";
+
+  } catch (error) {
+
+    $("notice").textContent =
+
+      "保存できません。バックアップしてください。";
+
+  }
+
+}
+
+function updateStats() {
+
+  const active = items.filter(
+
+    x => x.status !== "対象外"
+
+  );
+
+  const done = active.filter(
+
+    x => x.status === "利用済み"
+
+  );
+
+  const percent = active.length
+
+    ? Math.round(done.length / active.length * 100)
+
+    : 0;
+
+  const total = done.reduce(
+
+    (sum, item) => sum + item.amount, 0
+
+  );
+
+  $("count").textContent =
+
+    done.length + " / " + active.length;
+
+  $("progress").value = percent;
+
+  $("percent").textContent =
+
+    "達成率 " + percent + "%";
+
+  $("total").textContent =
+
+    total.toLocaleString("ja-JP") + " 円";
+
+}
+
+function element(tag, text) {
+
+  const el = document.createElement(tag);
+
+  if (text !== undefined) {
+
+    el.textContent = text;
+
+  }
+
+  return el;
+
+}
+
+function render() {
+
+  updateStats();
+
+  const list = $("list");
+
+  list.replaceChildren();
+
+  const keyword =
+
+    $("search").value.trim().toLowerCase();
+
+  const category = $("category").value;
+
+  const filter = $("filter").value;
+
+  categories.forEach(group => {
+
+    if (category !== "すべて"
+
+        && category !== group) return;
+
+    const all = items.filter(
+
+      x => x.group === group
+
+    );
+
+    const visible = all.filter(x =>
+
+      x.name.toLowerCase().includes(keyword)
+
+      && (filter === "すべて"
+
+          || x.status === filter)
+
+    );
+
+    if (!visible.length) return;
+
+    const card = element("details");
+
+    card.className = "card";
+
+    card.open = true;
+
+    const active = all.filter(
+
+      x => x.status !== "対象外"
+
+    );
+
+    const completed = active.filter(
+
+      x => x.status === "利用済み"
+
+    ).length;
+
+    const summary = element(
+
+      "summary",
+
+      group + "　" + completed
+
+      + "/" + active.length
+
+    );
+
+    card.append(summary);
+
+    visible.forEach(item => {
+
+      const box = element("div");
+
+      box.className = "item";
+
+      if (item.status === "利用済み") {
+
+        box.classList.add("done");
+
+      }
+
+      if (item.status === "対象外") {
+
+        box.classList.add("excluded");
+
+      }
+
+      const name = element(
+
+        "div",
+
+        (item.status === "利用済み"
+
+          ? "✓ " : "") + item.name
+
+      );
+
+      name.className = "item-name";
+
+      const row = element("div");
+
+      row.className = "row";
+
+      const status = element("select");
+
+      ["未利用","利用済み","対象外"]
+
+        .forEach(value => {
+
+          status.add(new Option(value, value));
+
+        });
+
+      status.value = item.status;
+
+      status.setAttribute(
+
+        "aria-label", item.name + "の利用状況"
+
+      );
+
+      status.onchange = () => {
+
+        item.status = status.value;
+
+        save();
+
+        render();
+
+      };
+
+      const del = element("button", "削除");
+
+      del.className = "delete";
+
+      del.onclick = () => {
+
+        if (confirm(item.name + "を削除しますか？")) {
+
+          items = items.filter(
+
+            x => x.id !== item.id
+
+          );
+
+          save();
+
+          render();
+
+        }
+
+      };
+
+      row.append(status, del);
+
+      box.append(name, row);
+
+      if (item.status === "利用済み") {
+
+        const label = element(
+
+          "label", "年間節約額（円）"
+
+        );
+
+        const amount = element("input");
+
+        amount.type = "number";
+
+        amount.min = "0";
+
+        amount.step = "1";
+
+        amount.inputMode = "numeric";
+
+        amount.className = "amount";
+
+        amount.value = item.amount;
+
+        amount.oninput = () => {
+
+          item.amount = Math.max(
+
+            0,
+
+            Math.floor(Number(amount.value) || 0)
+
+          );
+
+          save();
+
+          updateStats();
+
+        };
+
+        label.append(amount);
+
+        box.append(label);
+
+      }
+
+      card.append(box);
+
+    });
+
+    list.append(card);
+
+  });
+
+  if (!list.children.length) {
+
+    list.append(element(
+
+      "p", "該当する制度がありません。"
+
+    ));
+
+  }
+
+}
+
+$("category").add(
+
+  new Option("すべて", "すべて")
+
+);
+
+categories.forEach(group => {
+
+  $("category").add(new Option(group, group));
+
+  $("newCategory").add(new Option(group, group));
+
+});
+
+$("search").oninput = render;
+
+$("category").onchange = render;
+
+$("filter").onchange = render;
+
+$("addButton").onclick = () => {
+
+  const name = $("newName").value.trim();
+
+  if (!name) {
+
+    alert("制度名を入力してください。");
+
+    return;
+
+  }
+
+  if (items.some(x => x.name === name)) {
+
+    alert("すでに登録されています。");
+
+    return;
+
+  }
+
+  items.push({
+
+    id: Date.now().toString()
+
+      + Math.random().toString(36).slice(2),
+
+    name: name,
+
+    group: $("newCategory").value,
+
+    status: "未利用",
+
+    amount: 0
+
+  });
+
+  $("newName").value = "";
+
+  $("search").value = "";
+
+  $("category").value = "すべて";
+
+  $("filter").value = "すべて";
+
+  save();
+
+  render();
+
+};
+
+$("exportButton").onclick = () => {
+
+  const blob = new Blob(
+
+    [JSON.stringify(items, null, 2)],
+
+    { type: "application/json" }
+
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = element("a");
+
+  link.href = url;
+
+  link.download = "public-services-backup.json";
+
+  document.body.append(link);
+
+  link.click();
+
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+};
+
+$("importButton").onclick = () => {
+
+  $("file").click();
+
+};
+
+$("file").onchange = async () => {
+
+  const file = $("file").files[0];
+
+  if (!file) return;
+
+  try {
+
+    const data = JSON.parse(await file.text());
+
+    if (!validData(data)) {
+
+      throw new Error("Invalid data");
+
+    }
+
+    if (confirm("現在のデータを上書きしますか？")) {
+
+      items = data;
+
+      save();
+
+      render();
+
+    }
+
+  } catch (error) {
+
+    alert("正しいバックアップファイルを選択してください。");
+
+  }
+
+  $("file").value = "";
+
+};
+
+$("resetButton").onclick = () => {
+
+  if (confirm("すべての記録を初期化しますか？")) {
+
+    items = createInitialData();
+
+    save();
+
+    render();
+
+  }
+
+};
+
+render();
+
+</script>
+
+</body>
+
+</html>
